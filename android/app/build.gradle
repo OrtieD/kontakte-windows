@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' }
+
+// Signatur: signing.properties (nicht im Quellcode-Archiv) mit storeFile, storePassword, keyAlias, keyPassword.
+// Updates lassen sich nur mit demselben Schlüssel über die installierte App installieren.
+def signing = new Properties()
+def signingFile = rootProject.file('signing.properties')
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace 'de.ortie.kontakte'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'de.ortie.kontakte'
+        minSdk 26
+        targetSdk 35
+        versionCode 10200
+        versionName '1.2.0'
+    }
+    signingConfigs {
+        release {
+            if (signingFile.exists()) {
+                storeFile rootProject.file(signing.storeFile)
+                storePassword signing.storePassword
+                keyAlias signing.keyAlias
+                keyPassword signing.keyPassword
+            }
+        }
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            // Test-Server für den CardDAV-Abgleich, nur im Debug-Build
+            buildConfigField 'String', 'DAV_URL', '"http://10.0.2.2:5232/"'
+        }
+        release {
+            buildConfigField 'String', 'DAV_URL', '"https://contacts.icloud.com/"'
+            if (signingFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+}

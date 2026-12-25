@@ -630,8 +630,9 @@ async function runSync() {
     ensureUids();
 
     // 1) lokale Löschungen übertragen
-    const tomb = db.tombstones || []; db.tombstones = [];
-    for (const t of tomb) { const r = await api.del(t.href, t.etag); if (r.status >= 500) db.tombstones.push(t); }
+    // Erst nach bestätigter Löschung vergessen: offline gelöschte Kontakte kämen sonst zurück
+    const tomb = [...(db.tombstones || [])];
+    for (const t of tomb) { const r = await api.del(t.href, t.etag); if (r.status < 500) db.tombstones = db.tombstones.filter(x => x !== t); }
 
     // 2) Server-Stand holen
     const remote = await api.list();

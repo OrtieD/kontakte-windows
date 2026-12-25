@@ -1,7 +1,7 @@
 {
   "name": "kontakte",
   "productName": "Kontakte",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "description": "Kontakte – Nachbau der Apple-Kontakte-App für Windows",
   "main": "main.js",
   "author": "Ortie",
